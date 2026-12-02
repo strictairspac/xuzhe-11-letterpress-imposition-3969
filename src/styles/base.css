@@ -34,7 +34,7 @@ h2 { font-size: clamp(21px, 2vw, 29px); letter-spacing: -.02em; margin-bottom: 1
 h3 { font-size: 16px; margin-bottom: 4px; }
 p { color: var(--muted); line-height: 1.65; }
 .app-button { min-height: 40px; padding-inline: 17px !important; font-family: var(--heading) !important; font-weight: 600 !important; border-radius: 3px !important; text-transform: none !important; }
-.app-button.primary { background: var(--accent) !important; border-color: var(--accent) !important; color: var(--inverse) !important; }
+.app-button.primary { background: var(--accent) !important; border: 1px solid var(--accent) !important; color: var(--inverse) !important; }
 .app-button.secondary { background: var(--panel) !important; border: 1px solid var(--line) !important; color: var(--fg) !important; }
 .app-button:hover:enabled { filter: brightness(.94); }
 .app-button:disabled, button:disabled { opacity: .5; cursor: default; }

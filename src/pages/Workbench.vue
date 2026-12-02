@@ -2,9 +2,11 @@
 import { computed, ref } from 'vue'
 import { meta } from '../core/workspace'
 import { controls, scenarios } from '../domain/controls'
+import { rowHasPendingConflict } from '../domain/collation'
 import { useWorkspace, workspace } from '../store'
 import FieldInput from '../components/FieldInput.vue'
 import ResultPanel from '../components/ResultPanel.vue'
+import RunGuard from '../components/RunGuard.vue'
 import ScenarioPicker from '../components/ScenarioPicker.vue'
 import SectionHead from '../components/SectionHead.vue'
 
@@ -26,11 +28,14 @@ function submit() {
   const selected = app.state.items.filter(item => !excluded.value.includes(item.id)).map(item => item.id)
   error.value = workspace.run(values.value, scenarios[scenarioIndex.value].name, selected)
 }
+function isPending(id: string) {
+  return rowHasPendingConflict(app.state, id)
+}
 </script>
 
 <template>
   <main>
-    <SectionHead :title="meta.modules[2]" hint="选择方案与输入记录，生成可以复核的结果。" />
+    <SectionHead :title="meta.modules[2]" hint="选择方案与输入记录，生成可以复核的试排；待定行也能试排，但用到它的试排会暂缓签发。" />
     <div class="work-grid">
       <form class="panel" novalidate @submit.prevent="submit">
         <h2>演算方案</h2><ScenarioPicker :active="scenarioIndex" @choose="choose" />
@@ -39,14 +44,21 @@ function submit() {
             @change="values[field.key] = $event" />
         </div>
         <fieldset class="checklist"><legend>输入记录</legend>
-          <label v-for="item in app.state.items" :key="item.id"><input type="checkbox" :checked="!excluded.includes(item.id)" @change="toggle(item.id)" />{{ item.name }}</label>
+          <label v-for="item in app.state.items" :key="item.id">
+            <input type="checkbox" :checked="!excluded.includes(item.id)" @change="toggle(item.id)" />
+            <span>{{ item.name }}</span>
+            <StatusPill v-if="isPending(item.id)" tone="warn" data-testid="checklist-pending">待定</StatusPill>
+          </label>
         </fieldset>
         <div class="actions"><AppButton primary type="submit" :disabled="app.state.role === 'reader'">{{ meta.action }}</AppButton>
           <RouterLink v-if="run" class="app-link" to="/handoff">转到{{ meta.modules[3] }}</RouterLink>
         </div>
         <p v-if="error" class="feedback" role="alert">{{ error }}</p>
       </form>
-      <ResultPanel v-if="run" :result="run.result" />
+      <div v-if="run" class="result-stack">
+        <RunGuard :run="run" />
+        <ResultPanel :result="run.result" />
+      </div>
       <section v-else class="panel"><h2>等待演算</h2><p>{{ meta.method }}</p></section>
     </div>
   </main>
